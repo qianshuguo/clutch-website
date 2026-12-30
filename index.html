@@ -55,7 +55,7 @@ header{position:sticky;top:0;z-index:10;background:rgba(11,11,13,.78);backdrop-f
 .brand img{width:28px;height:28px}
 .nav nav{display:flex;gap:28px;margin-left:auto;font-size:14px;color:var(--muted)}
 .nav nav a:hover{color:var(--fg)}
-.btn{display:inline-flex;align-items:center;height:40px;padding:0 18px;border-radius:999px;font-weight:600;font-size:14.5px;background:var(--fg);color:#0b0b0d;transition:opacity .15s}
+.btn{display:inline-flex;align-items:center;height:40px;padding:0 18px;border-radius:999px;font-weight:600;font-size:14.5px;background:var(--fg);color:#0b0b0d;border:0;font-family:inherit;cursor:pointer;transition:opacity .15s}
 .btn:hover{opacity:.85}
 .btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--keyline)}
 .btn.lg{height:48px;padding:0 26px;font-size:15.5px}
@@ -229,7 +229,7 @@ footer{padding:40px 0 56px;border-top:1px solid var(--line);font-size:13.5px;col
   <div class="wrap nav">
     <a class="brand" href="#"><img src="assets/icon.png" alt="">Clutch</a>
     <nav><a href="#windows">Windows</a><a href="#pricing">Pricing</a></nav>
-    <a class="btn" href="#"><!-- TODO: DMG link -->Download</a>
+    <a class="btn" href="https://github.com/qianshuguo/clutch-website/releases/download/v1.0/Clutch-1.0.dmg">Download</a>
   </div>
 </header>
 
@@ -239,7 +239,7 @@ footer{padding:40px 0 56px;border-top:1px solid var(--line);font-size:13.5px;col
     <h1>Hold Caps.<br>Type a shortcut.<br><em>You're there.</em></h1>
     <p class="sub">Open any app, folder or website and snap windows into place — all while holding Caps.</p>
     <div class="actions">
-      <a class="btn lg" href="#"><!-- TODO: DMG link -->Download Free</a>
+      <a class="btn lg" href="https://github.com/qianshuguo/clutch-website/releases/download/v1.0/Clutch-1.0.dmg">Download Free</a>
       <a class="btn ghost lg" href="#pricing">Get Pro</a>
     </div>
     <p class="meta">macOS 13+ · Apple silicon &amp; Intel</p>
@@ -380,16 +380,17 @@ footer{padding:40px 0 56px;border-top:1px solid var(--line);font-size:13.5px;col
         <div class="name">Free</div>
         <div class="price">$0</div>
         <ul><li>5 shortcuts per list</li><li>Two- and three-key combos</li><li>All window layouts</li><li>Shelf with 3 files</li></ul>
-        <a class="btn ghost" href="#"><!-- TODO: DMG link -->Download</a>
+        <a class="btn ghost" href="https://github.com/qianshuguo/clutch-website/releases/download/v1.0/Clutch-1.0.dmg">Download</a>
       </div>
       <div class="plan pro">
         <div class="name">Pro</div>
         <div class="price">$7.99</div>
         <ul><li>Everything in Free</li><li>Unlimited shortcuts</li><li>Unlimited Shelf</li><li>On up to 3 of your Macs</li></ul>
-        <a class="btn" href="#"><!-- TODO: checkout link -->Buy Pro</a>
+        <button class="btn" id="buy" type="button">Buy Pro</button>
       </div>
     </div>
-    <p class="fine">No account. No subscription. 14-day refund. Nothing leaves your Mac.</p>
+    <p class="fine">No account. No subscription. 14-day refund. Your shortcuts and files never leave your Mac.</p>
+    <p class="fine" id="buystatus" role="status" hidden></p>
   </div>
 </section>
 </main>
@@ -636,6 +637,32 @@ function shTick(){ if(!shPlaying) return; shelfRun(); shLoop=setTimeout(shTick,5
 new IntersectionObserver(([en])=>{ if(en.isIntersecting){ if(!shPlaying){shPlaying=true; shLoop=setTimeout(shTick,400);} } else { shPlaying=false; clearTimeout(shLoop); } },{threshold:.4}).observe($('shelf'));
 $('sk').addEventListener('click',()=>{ shPlaying=false; clearTimeout(shLoop); clearTimeout(shResume); shelfRun();
   shResume=setTimeout(()=>{ shPlaying=true; shTick(); },6000); });
+
+/* ---------- Buy Pro: Paddle's checkout, loaded only when someone buys ---------- */
+/* Both values are public (they are meant for web pages). Never put a Paddle API key here. */
+const paddle={token:'live_129e22b19c620a534a3d7e0edae',price:'pri_01mar8t42g96rn0s8c6z2kxqmf'};
+let paddleReady;
+function buyStatus(text){ $('buystatus').textContent=text; $('buystatus').hidden=!text; }
+function loadPaddle(){
+  return paddleReady??=new Promise((done,fail)=>{
+    const s=document.createElement('script');
+    s.src='https://cdn.paddle.com/paddle/v2/paddle.js'; s.onerror=fail;
+    s.onload=()=>{
+      Paddle.Initialize({token:paddle.token,eventCallback:e=>{
+        if(e.name==='checkout.completed') buyStatus('Thanks for buying Clutch Pro! Your license key is on its way to your email.');
+      }});
+      done();
+    };
+    document.head.appendChild(s);
+  }).catch(e=>{ paddleReady=undefined; throw e; });
+}
+$('buy').addEventListener('click',async()=>{
+  buyStatus('');
+  try{ await loadPaddle(); Paddle.Checkout.open({items:[{priceId:paddle.price,quantity:1}]}); }
+  catch{ buyStatus('The checkout could not open. Check your connection and try again.'); }
+});
+/* A payment link from Paddle (…/?_ptxn=…) opens its checkout as soon as Paddle loads. */
+if(new URLSearchParams(location.search).has('_ptxn')) loadPaddle().catch(()=>{});
 </script>
 </body>
 </html>

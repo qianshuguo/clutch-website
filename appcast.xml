@@ -1,0 +1,15 @@
+<?xml version="1.0" standalone="yes"?>
+<rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+    <channel>
+        <title>Clutch</title>
+        <item>
+            <title>1.0</title>
+            <pubDate>Tue, 29 Dec 2026 15:08:10 -0500</pubDate>
+            <link>https://clutchmac.com</link>
+            <sparkle:version>1</sparkle:version>
+            <sparkle:shortVersionString>1.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://github.com/qianshuguo/clutch-website/releases/download/v1.0/Clutch-1.0.dmg" length="2915402" type="application/octet-stream" sparkle:edSignature="LoFblURZGdqkhYBGgbwXpgTG16u0DmTy8VIhR7pmydI57UlsXuhCzSZdmL8ASqkw2UArYZGqb+tF0wCOyqIuDw=="/>
+        </item>
+    </channel>
+</rss>
